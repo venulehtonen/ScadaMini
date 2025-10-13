@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36518.9
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FanApp", "FanApp\FanApp.csproj", "{FF69D9B3-4248-4B84-939A-511B9B7A0A62}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HMI", "HMI\HMI\HMI.csproj", "{E6ACF1E2-BF0F-A607-1E1A-6F5E07201253}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FF69D9B3-4248-4B84-939A-511B9B7A0A62}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FF69D9B3-4248-4B84-939A-511B9B7A0A62}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FF69D9B3-4248-4B84-939A-511B9B7A0A62}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FF69D9B3-4248-4B84-939A-511B9B7A0A62}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E6ACF1E2-BF0F-A607-1E1A-6F5E07201253}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E6ACF1E2-BF0F-A607-1E1A-6F5E07201253}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E6ACF1E2-BF0F-A607-1E1A-6F5E07201253}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E6ACF1E2-BF0F-A607-1E1A-6F5E07201253}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {FC74FDCB-2070-40C0-830E-BF77EADE7241}
+	EndGlobalSection
+EndGlobal

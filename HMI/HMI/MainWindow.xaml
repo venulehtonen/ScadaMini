@@ -1,0 +1,53 @@
+﻿<Window x:Class="HMI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:HMI"
+        xmlns:viewmodels="clr-namespace:HMI.ViewModels"
+        xmlns:views="clr-namespace:HMI.Views"
+        d:DataContext="{d:DesignInstance Type=viewmodels:MainViewModel}"
+
+        mc:Ignorable="d"
+        Title="HMI" Height="450" Width="800">
+    <Window.Resources>
+        <Style x:Key="btn" TargetType="Button">
+            <Setter Property="Background" Value="Black" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Padding" Value="15 10" />
+        </Style>
+    </Window.Resources>
+
+
+
+    <Grid>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+
+        <ContentControl Grid.Row="0" Content="{Binding CurrentViewModel}">
+            <ContentControl.Resources>
+                <DataTemplate DataType="{x:Type viewmodels:HomeViewModel}">
+                    <views:HomeView />
+                </DataTemplate>
+
+                <DataTemplate DataType="{x:Type viewmodels:AlertViewModel}">
+                    <views:AlertView />
+
+                </DataTemplate>
+            </ContentControl.Resources>
+        </ContentControl>
+        <StackPanel Grid.Row="1" Orientation="Horizontal">
+            <Button Style="{StaticResource btn}"
+ Command="{Binding NavigateToHomePageCommand}" Content="Home" />
+            <Button Style="{StaticResource btn}"
+ Command="{Binding NavigateToAlertPageCommand}" Content="Alerts" />
+        </StackPanel>
+
+
+
+    </Grid>
+</Window>
