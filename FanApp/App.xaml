@@ -1,11 +1,12 @@
 ﻿<Application x:Class="FanApp.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:FanApp">
-
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Application.Resources>
 
-        <FontFamily x:Key="fa-solid">/Fonts/Font Awesome 7 Free-Solid-900.otf#Font Awesome 7 Free Solid</FontFamily>
+        <!-- Font Awesome – pack-URI som funkar i runtime -->
+        <FontFamily x:Key="fa-solid">
+            pack://application:,,,/FanApp;component/Fonts/Font Awesome 7 Free-Solid-900.otf#Font Awesome 7 Free Solid
+        </FontFamily>
 
         <Style x:Key="fan-icon" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource fa-solid}" />
