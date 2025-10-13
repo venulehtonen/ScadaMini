@@ -11,10 +11,11 @@
         <BeginStoryboard x:Key="sb-rotate-fan">
             <Storyboard x:Name="SpinFan" RepeatBehavior="Forever">
                 <DoubleAnimation
-                    Storyboard.TargetName="Rotation"
-                    Storyboard.TargetProperty="Angle"
-                    From="0" To="360"
-                    Duration="0:0:2" />
+    Storyboard.TargetName="Rotation"
+    Storyboard.TargetProperty="Angle"
+    From="0" To="360"
+    Duration="0:0:1" />
+
             </Storyboard>
         </BeginStoryboard>
     </Window.Resources>

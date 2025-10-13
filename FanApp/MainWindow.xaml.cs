@@ -23,9 +23,11 @@ namespace FanApp
         private ObservableCollection<string> _eventLog = null!;
         private bool _updatingFromState;
 
-        // Tuning
-        private const int DefaultStartSpeed = 30;              // 0–100
-        private static double ToRatio(double v) => Math.Max(0.05, v / 66.0); // aldrig 0
+        private const int DefaultStartSpeed = 30;      // 0–100
+        private static double ToRatio(double v) => Math.Max(0.05, v / 50.0);
+
+        // 🔑 använd ENDAST interaktiv ratio; spara önskat värde här
+        private double _desiredRatio = ToRatio(DefaultStartSpeed);
 
         public MainWindow(RestServer rest)
         {
@@ -35,6 +37,7 @@ namespace FanApp
             InitializeFeatures();
 
             if (Slider_Speed.Value <= 0) Slider_Speed.Value = DefaultStartSpeed;
+            _desiredRatio = ToRatio(Slider_Speed.Value);
 
             ApplyStateToUi(_rest.State);
 
@@ -50,6 +53,7 @@ namespace FanApp
             if (!_rest.State.LampOn && Slider_Speed.Value <= 0)
             {
                 Slider_Speed.Value = DefaultStartSpeed;
+                _desiredRatio = ToRatio(DefaultStartSpeed);
                 await _rest.SetSpeedAsync(DefaultStartSpeed);
             }
 
@@ -61,12 +65,10 @@ namespace FanApp
             if (_updatingFromState) return;
 
             var v = e.NewValue;
-            var ratio = ToRatio(v);
+            _desiredRatio = ToRatio(v);                // uppdatera önskad ratio
 
             if (_isRunning)
-                _rotatingFan.SetSpeedRatio(this, ratio); // 🔑 ändra hastighet live
-            else
-                _rotatingFan.SpeedRatio = ratio;         // förinställning innan start
+                _rotatingFan.SetSpeedRatio(this, _desiredRatio); // ändra live (ENDA kanalen)
 
             _pendingSpeed = v;
             _speedTimer.Stop();
@@ -83,10 +85,11 @@ namespace FanApp
             if (_isRunning)
             {
                 if (Slider_Speed.Value <= 0) Slider_Speed.Value = DefaultStartSpeed;
+                _desiredRatio = ToRatio(Slider_Speed.Value);
 
-                // måste vara kontrollerbar för SetSpeedRatio
+                // gör den kontrollerbar och sätt hastigheten interaktivt
                 _rotatingFan.Begin(this, true);
-                _rotatingFan.SetSpeedRatio(this, ToRatio(Slider_Speed.Value));
+                _rotatingFan.SetSpeedRatio(this, _desiredRatio);
             }
             else
             {
@@ -106,15 +109,13 @@ namespace FanApp
 
             if ((int)Math.Round(Slider_Speed.Value) != desired)
             {
-                Slider_Speed.Value = desired; // triggar ValueChanged → sätter speed
+                Slider_Speed.Value = desired;              // triggar ValueChanged → uppdaterar _desiredRatio
             }
             else
             {
-                var ratio = ToRatio(desired);
+                _desiredRatio = ToRatio(desired);
                 if (_isRunning)
-                    _rotatingFan.SetSpeedRatio(this, ratio);
-                else
-                    _rotatingFan.SpeedRatio = ratio;
+                    _rotatingFan.SetSpeedRatio(this, _desiredRatio);
             }
 
             if (!s.LampOn && _isRunning)
@@ -141,7 +142,7 @@ namespace FanApp
                 LogMessage($"Speed set to {_pendingSpeed:0.00}");
             };
 
-            _eventLog = new ObservableCollection<string>(); // “simplify init” är bara en stil-varning, kan ignoreras
+            _eventLog = new ObservableCollection<string>();
             if (FindName("LB_EventLog") is ListBox lb) lb.ItemsSource = _eventLog;
 
             var appDir = IOPath.Combine(
@@ -149,10 +150,6 @@ namespace FanApp
                 "FanApp");
             Directory.CreateDirectory(appDir);
             _logFilePath = IOPath.Combine(appDir, "eventlog.log");
-            // Loggen sparas här (per användare):
-            // %LOCALAPPDATA%\FanApp\eventlog.log
-            // Exempel: C:\Users\<DittNamn>\AppData\Local\FanApp\eventlog.log
-
         }
     }
 }
