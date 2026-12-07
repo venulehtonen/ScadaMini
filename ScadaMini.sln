@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScadaMini.WinUI", "ScadaMin
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScadaMini.Client", "ScadaMini.Client\ScadaMini.Client.csproj", "{0BCA9F9F-8E8E-4F2E-8C28-63D42A600A07}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScadaMini.Reports", "ScadaMini.Reports\ScadaMini.Reports.csproj", "{A92DED1D-A6E6-4498-82D3-568354A9682E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -83,6 +85,18 @@ Global
 		{0BCA9F9F-8E8E-4F2E-8C28-63D42A600A07}.Release|x64.Build.0 = Release|Any CPU
 		{0BCA9F9F-8E8E-4F2E-8C28-63D42A600A07}.Release|x86.ActiveCfg = Release|Any CPU
 		{0BCA9F9F-8E8E-4F2E-8C28-63D42A600A07}.Release|x86.Build.0 = Release|Any CPU
+		{A92DED1D-A6E6-4498-82D3-568354A9682E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A92DED1D-A6E6-4498-82D3-568354A9682E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A92DED1D-A6E6-4498-82D3-568354A9682E}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A92DED1D-A6E6-4498-82D3-568354A9682E}.Debug|x64.Build.0 = Debug|Any CPU
+		{A92DED1D-A6E6-4498-82D3-568354A9682E}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A92DED1D-A6E6-4498-82D3-568354A9682E}.Debug|x86.Build.0 = Debug|Any CPU
+		{A92DED1D-A6E6-4498-82D3-568354A9682E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A92DED1D-A6E6-4498-82D3-568354A9682E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A92DED1D-A6E6-4498-82D3-568354A9682E}.Release|x64.ActiveCfg = Release|Any CPU
+		{A92DED1D-A6E6-4498-82D3-568354A9682E}.Release|x64.Build.0 = Release|Any CPU
+		{A92DED1D-A6E6-4498-82D3-568354A9682E}.Release|x86.ActiveCfg = Release|Any CPU
+		{A92DED1D-A6E6-4498-82D3-568354A9682E}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

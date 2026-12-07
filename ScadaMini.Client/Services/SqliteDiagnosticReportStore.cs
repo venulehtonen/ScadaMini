@@ -19,7 +19,7 @@ public sealed class SqliteDiagnosticReportStore(string databasePath) : IDiagnost
             """;
         // Older FanApp builds omitted the ID. Use their UTC timestamp as a stable import key.
         var timestamp = report.Timestamp.ToUniversalTime().Ticks;
-        var id = report.Id == Guid.Empty ? $"legacy-{timestamp}" : report.Id.ToString("D");
+        var id = DiagnosticReportKey.For(report);
         command.Parameters.AddWithValue("$id", id);
         command.Parameters.AddWithValue("$createdAt", timestamp);
         command.Parameters.AddWithValue("$payload", JsonSerializer.Serialize(report));
