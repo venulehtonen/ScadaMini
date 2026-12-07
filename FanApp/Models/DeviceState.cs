@@ -11,6 +11,7 @@ namespace FanApp.Models
         public bool LampOn { get; set; }           // kan vara din “Start/Stop”
         public int FanSpeed { get; set; }          // 0..100
         public double CurrentTemp { get; set; } = 22.3;
+        public string[] ActiveFaultCodes { get; set; } = Array.Empty<string>();
         public DateTime LastUpdated { get; set; } = DateTime.UtcNow;
     }
 }

@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "ScadaMini.Reports": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:5090"
+    }
+  }
+}

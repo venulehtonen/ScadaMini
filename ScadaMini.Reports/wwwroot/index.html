@@ -1,0 +1,30 @@
+﻿<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ScadaMini · Rapporthistorik</title>
+  <style>
+    :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #101923; color: #e6eff8; }
+    main { max-width: 62rem; margin: 4rem auto; padding: 0 1.25rem; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    h1 { margin: .25rem 0; font-size: clamp(2rem, 6vw, 3.5rem); }
+    button { font: inherit; background: #a4e8d5; color: #101923; border: 0; padding: .65rem 1rem; border-radius: .4rem; cursor: pointer; }
+    details { background: #192736; padding: 1rem; border-radius: .5rem; margin: .75rem 0; }
+    summary { cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; text-align: left; }
+    td, th { padding: .5rem .3rem; border-bottom: 1px solid #405165; }
+  </style>
+  <script src="reports.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>ScadaMini<h1>Rapporthistorik</h1></div>
+      <button type="button" id="refresh">Uppdatera</button>
+    </header>
+    <p id="status" role="status"></p>
+    <section id="reports" aria-label="Sparade fläkttest"></section>
+  </main>
+</body>
+</html>
