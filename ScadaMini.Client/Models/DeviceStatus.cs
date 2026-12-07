@@ -11,6 +11,7 @@ namespace ScadaMini.Client.Models
         public bool LampOn { get; set; }
         public int FanSpeed { get; set; }
         public double CurrentTemp { get; set; }
+        public string[] ActiveFaultCodes { get; set; } = Array.Empty<string>();
         public System.DateTime LastUpdated { get; set; }
     }
 }

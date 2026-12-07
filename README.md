@@ -44,8 +44,16 @@ flowchart LR
 | GET | `/status` | — | Aktuellt tillstånd |
 | POST | `/lamp` | `{"on":true}` | Tillstånd efter start eller stopp |
 | POST | `/fan/speed` | `{"value":65}` | Tillstånd efter hastighetsändring |
+| GET | `/diagnostics` | — | Larmhistorik och senaste fläkttest |
+| POST | `/diagnostics/fan-test` | — | Resultat från ett nytt fläkttest |
 
 Tillståndet innehåller `LampOn`, `FanSpeed`, `CurrentTemp` och `LastUpdated`. Hastigheten anges i procent. Start från noll sätter hastigheten till 30 procent. Stopp bevarar den inställda hastigheten.
+
+FanApp uppdaterar den simulerade motortemperaturen ungefär en gång per sekund. Temperaturen närmar sig 95 °C utan kylning och 35 °C när fläkten kör på full hastighet. Mellanvärden beror på fläkthastigheten.
+
+REST-svaret innehåller även `ActiveFaultCodes`, en lista över aktiva simulerade fel. `SIM-001` visas vid 85 °C eller högre. `SIM-002` visas när fläkten är påslagen med hastigheten 0 %. En kod försvinner ur listan när dess villkor upphör.
+
+Öppna **Diagnostik** i WinUI och välj **Kör fläkttest** för att kontrollera simulerad rotation vid 30, 65 och 100 procent samt vid stopp. FanApp återställer fläktens tidigare läge efter testet. Välj **Uppdatera** för att hämta de senaste larmövergångarna. FanApp håller de senaste 100 larmhändelserna och senaste testresultatet i minnet under körningen.
 
 ## Starta WinUI 3
 
@@ -59,7 +67,7 @@ Starta FanApp enligt instruktionerna ovan. Kör sedan `dotnet run --project Scad
 dotnet test ScadaMini.sln
 ```
 
-`FanApp.Tests` innehåller sju xUnit-testfall för start från noll, hastigheter inom och utanför intervallet 0–100 samt stopp med bibehållen hastighet.
+`FanApp.Tests` innehåller xUnit-testfall för fläktens start, stopp och hastighetsgränser samt sensorns avläsning, uppvärmning och kylning.
 
 ## Färdplan
 

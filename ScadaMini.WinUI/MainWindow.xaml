@@ -10,6 +10,7 @@
                     SelectionChanged="Navigation_SelectionChanged">
         <NavigationView.MenuItems>
             <NavigationViewItem x:Name="DashboardItem" Content="Översikt" Icon="Home" />
+            <NavigationViewItem x:Name="DiagnosticsItem" Content="Diagnostik" Icon="Repair" />
             <NavigationViewItem x:Name="ConnectionItem" Content="Anslutning" Icon="Link" />
         </NavigationView.MenuItems>
 
@@ -62,6 +63,39 @@
                     <TextBlock Text="{Binding ConnectionStatus}" />
                     <TextBlock x:Name="AddressText" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Error}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel x:Name="DiagnosticsPanel" Visibility="Collapsed" Spacing="20" MaxWidth="720" HorizontalAlignment="Left">
+                    <TextBlock Text="Diagnostik" Style="{StaticResource TitleTextBlockStyle}" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button Content="Kör fläkttest" Command="{Binding RunFanTestCommand}" Style="{StaticResource AccentButtonStyle}" />
+                        <Button Content="Uppdatera" Command="{Binding RefreshCommand}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Error}" TextWrapping="Wrap" />
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Senaste fläkttest" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <TextBlock Text="{Binding TestStatus}" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding LatestTest.Steps}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Summary}" Margin="0,0,0,6" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Larmhistorik" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <TextBlock Text="{Binding FaultHistoryStatus}" />
+                        <ItemsControl ItemsSource="{Binding FaultHistory}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Summary}" Margin="0,0,0,6" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
                 </StackPanel>
             </Grid>
         </ScrollViewer>

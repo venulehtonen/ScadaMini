@@ -12,6 +12,8 @@ namespace ScadaMini.Client.Services
         Task<DeviceStatus> GetStatusAsync(CancellationToken ct = default);
         Task SetLampAsync(bool on, CancellationToken ct = default);
         Task SetSpeedAsync(int value, CancellationToken ct = default);
+        Task<FanDiagnostics> GetDiagnosticsAsync(CancellationToken ct = default);
+        Task<FanTestResult> RunFanTestAsync(CancellationToken ct = default);
     }
 
     public sealed class DeviceApi : IDeviceApi
@@ -22,13 +24,30 @@ namespace ScadaMini.Client.Services
 
         public DeviceApi(HttpClient http) { _http = http; }
 
-        public async Task<DeviceStatus> GetStatusAsync(CancellationToken ct = default)
+        public Task<DeviceStatus> GetStatusAsync(CancellationToken ct = default) =>
+            GetAsync<DeviceStatus>("/status", ct);
+
+        public Task<FanDiagnostics> GetDiagnosticsAsync(CancellationToken ct = default) =>
+            GetAsync<FanDiagnostics>("/diagnostics", ct);
+
+        public async Task<FanTestResult> RunFanTestAsync(CancellationToken ct = default)
         {
-            using var resp = await _http.GetAsync("/status", ct);
-            resp.EnsureSuccessStatusCode();
-            await using var s = await resp.Content.ReadAsStreamAsync(ct);
-            var data = await JsonSerializer.DeserializeAsync<DeviceStatus>(s, _json, ct);
-            return data ?? throw new JsonException("FanApp returned an empty status.");
+            using var response = await _http.PostAsync("/diagnostics/fan-test", null, ct);
+            return await ReadAsync<FanTestResult>(response, ct);
+        }
+
+        private async Task<T> GetAsync<T>(string path, CancellationToken ct) where T : class
+        {
+            using var response = await _http.GetAsync(path, ct);
+            return await ReadAsync<T>(response, ct);
+        }
+
+        private static async Task<T> ReadAsync<T>(HttpResponseMessage response, CancellationToken ct) where T : class
+        {
+            response.EnsureSuccessStatusCode();
+            await using var stream = await response.Content.ReadAsStreamAsync(ct);
+            return await JsonSerializer.DeserializeAsync<T>(stream, _json, ct)
+                ?? throw new JsonException("FanApp returned an empty response.");
         }
 
         public Task SetLampAsync(bool on, CancellationToken ct = default) =>

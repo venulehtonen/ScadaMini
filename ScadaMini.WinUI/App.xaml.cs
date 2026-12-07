@@ -23,7 +23,8 @@ public partial class App : Application
             BaseAddress = new Uri(address),
             Timeout = TimeSpan.FromSeconds(5)
         };
-        var window = new MainWindow(new HomeViewModel(new DeviceApi(http)), address);
+        var api = new DeviceApi(http);
+        var window = new MainWindow(new HomeViewModel(api), new DiagnosticsViewModel(api), address);
         window.Closed += (_, _) => http.Dispose();
         _window = window;
         _window.Activate();

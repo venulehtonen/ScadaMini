@@ -51,6 +51,19 @@ namespace FanApp.Services
             {
                 var req = ctx.Request;
                 var res = ctx.Response;
+                var path = req.Url?.AbsolutePath;
+
+                if (req.HttpMethod == "GET" && path == "/diagnostics")
+                {
+                    await WriteJson(res, _fan.GetDiagnostics());
+                    return;
+                }
+
+                if (req.HttpMethod == "POST" && path == "/diagnostics/fan-test")
+                {
+                    await WriteJson(res, _fan.RunComponentTest());
+                    return;
+                }
 
                 if (req.HttpMethod == "GET" && req.Url != null && req.Url.AbsolutePath == "/status")
                 {
