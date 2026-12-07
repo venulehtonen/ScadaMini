@@ -53,7 +53,9 @@ FanApp uppdaterar den simulerade motortemperaturen ungefär en gång per sekund.
 
 REST-svaret innehåller även `ActiveFaultCodes`, en lista över aktiva simulerade fel. `SIM-001` visas vid 85 °C eller högre. `SIM-002` visas när fläkten är påslagen med hastigheten 0 %. En kod försvinner ur listan när dess villkor upphör.
 
-Öppna **Diagnostik** i WinUI och välj **Kör fläkttest** för att kontrollera simulerad rotation vid 30, 65 och 100 procent samt vid stopp. FanApp återställer fläktens tidigare läge efter testet. Välj **Uppdatera** för att hämta de senaste larmövergångarna. FanApp håller de senaste 100 larmhändelserna och senaste testresultatet i minnet under körningen.
+Öppna **Diagnostik** i WinUI och välj **Kör fläkttest** för att kontrollera simulerad rotation vid 30, 65 och 100 procent samt vid stopp. FanApp återställer fläktens tidigare läge efter testet. Välj **Uppdatera** för att hämta de senaste larmövergångarna. FanApp håller de senaste 100 larmhändelserna och det senaste testresultatet i minnet under körningen.
+
+WinUI sparar hämtade fläkttest som diagnostikrapporter i SQLite under `%LOCALAPPDATA%\ScadaMini\diagnostics.db`. Välj en rapport under **Sparade fläkttest** för att se mätningarna, även om FanApp är avstängd eller WinUI har startats om. Ett nytt fläkttest kräver anslutning till FanApp.
 
 ## Starta WinUI 3
 
@@ -67,7 +69,7 @@ Starta FanApp enligt instruktionerna ovan. Kör sedan `dotnet run --project Scad
 dotnet test ScadaMini.sln
 ```
 
-`FanApp.Tests` innehåller xUnit-testfall för fläktens start, stopp och hastighetsgränser samt sensorns avläsning, uppvärmning och kylning.
+`FanApp.Tests` täcker fläktlogik, simulering och felkoder. Integrationstesterna kör en lokal FanApp REST-server och en tillfällig SQLite-databas för att verifiera sparade rapporter, anslutningsavbrott och återanslutning. GitHub Actions bygger lösningen och kör testerna på Windows vid push och pull request.
 
 ## Färdplan
 

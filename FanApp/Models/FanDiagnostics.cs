@@ -7,7 +7,7 @@ public sealed record FanTestStep(bool Running, int RequestedSpeed, int MeasuredS
     public bool Passed => MeasuredSpeed == (Running ? RequestedSpeed : 0);
 }
 
-public sealed record FanTestResult(DateTime Timestamp, IReadOnlyList<FanTestStep> Steps)
+public sealed record FanTestResult(Guid Id, DateTime Timestamp, IReadOnlyList<FanTestStep> Steps)
 {
     public bool Passed => Steps.All(step => step.Passed);
 }

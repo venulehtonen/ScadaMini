@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Net.Http;
 using Microsoft.UI.Xaml;
 using ScadaMini.Client.Services;
@@ -24,7 +25,10 @@ public partial class App : Application
             Timeout = TimeSpan.FromSeconds(5)
         };
         var api = new DeviceApi(http);
-        var window = new MainWindow(new HomeViewModel(api), new DiagnosticsViewModel(api), address);
+        var dataDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ScadaMini");
+        var reports = new SqliteDiagnosticReportStore(Path.Combine(dataDirectory, "diagnostics.db"));
+        var window = new MainWindow(new HomeViewModel(api), new DiagnosticsViewModel(api, reports), address);
         window.Closed += (_, _) => http.Dispose();
         _window = window;
         _window.Activate();

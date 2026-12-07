@@ -11,7 +11,7 @@ public sealed record FanTestStep(bool Running, int RequestedSpeed, int MeasuredS
         $"{(Running ? $"Kör {RequestedSpeed} %" : "Stopp")} · Uppmätt {MeasuredSpeed} % · {(Passed ? "Godkänt" : "Underkänt")}";
 }
 
-public sealed record FanTestResult(DateTime Timestamp, FanTestStep[] Steps, bool Passed)
+public sealed record FanTestResult(Guid Id, DateTime Timestamp, FanTestStep[] Steps, bool Passed)
 {
     public string Summary => $"{(Passed ? "Godkänt" : "Underkänt")} · {Timestamp.ToLocalTime():g}";
 }

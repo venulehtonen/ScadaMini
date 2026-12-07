@@ -74,9 +74,11 @@
                     <TextBlock Text="{Binding Error}" TextWrapping="Wrap" />
 
                     <StackPanel Spacing="8">
-                        <TextBlock Text="Senaste fläkttest" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <TextBlock Text="Sparade fläkttest" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <ComboBox Header="Diagnostikrapport" ItemsSource="{Binding SavedReports}"
+                                  SelectedItem="{Binding SelectedReport, Mode=TwoWay}" DisplayMemberPath="Summary" />
                         <TextBlock Text="{Binding TestStatus}" TextWrapping="Wrap" />
-                        <ItemsControl ItemsSource="{Binding LatestTest.Steps}">
+                        <ItemsControl ItemsSource="{Binding SelectedReport.Steps}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding Summary}" Margin="0,0,0,6" TextWrapping="Wrap" />

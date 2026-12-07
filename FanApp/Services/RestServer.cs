@@ -23,11 +23,11 @@ namespace FanApp.Services
             _listener.Prefixes.Add("http://localhost:" + settings.Port + "/");
         }
 
-        public async Task StartAsync()
+        public Task StartAsync()
         {
             _listener.Start();
-            Task.Run(() => AcceptLoop(_cts.Token));
-            await Task.CompletedTask;
+            _ = AcceptLoop(_cts.Token);
+            return Task.CompletedTask;
         }
 
         private async Task AcceptLoop(CancellationToken ct)
@@ -37,7 +37,7 @@ namespace FanApp.Services
                 try
                 {
                     var ctx = await _listener.GetContextAsync();
-                    Task.Run(() => Handle(ctx));
+                    _ = Handle(ctx);
                 }
                 catch (ObjectDisposedException) { break; }
                 catch (HttpListenerException) { break; }

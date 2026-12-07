@@ -73,7 +73,7 @@ public sealed class FanController : IFanController
                     MeasureTestStep(true, 100),
                     MeasureTestStep(false, 100)
                 ];
-                _latestTest = new FanTestResult(DateTime.UtcNow, Array.AsReadOnly(steps));
+                _latestTest = new FanTestResult(Guid.NewGuid(), DateTime.UtcNow, Array.AsReadOnly(steps));
                 return _latestTest;
             }
             finally
