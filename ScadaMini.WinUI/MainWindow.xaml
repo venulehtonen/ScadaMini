@@ -1,0 +1,69 @@
+<Window
+    x:Class="ScadaMini.WinUI.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="ScadaMini">
+    <NavigationView x:Name="Navigation"
+                    IsBackButtonVisible="Collapsed"
+                    IsSettingsVisible="False"
+                    PaneDisplayMode="Left"
+                    SelectionChanged="Navigation_SelectionChanged">
+        <NavigationView.MenuItems>
+            <NavigationViewItem x:Name="DashboardItem" Content="Översikt" Icon="Home" />
+            <NavigationViewItem x:Name="ConnectionItem" Content="Anslutning" Icon="Link" />
+        </NavigationView.MenuItems>
+
+        <ScrollViewer>
+            <Grid Padding="32">
+                <StackPanel x:Name="DashboardPanel" Spacing="20" MaxWidth="720" HorizontalAlignment="Left">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Fläktöversikt" Style="{StaticResource TitleTextBlockStyle}" />
+                        <TextBlock Text="{Binding ConnectionStatus}" />
+                    </StackPanel>
+
+                    <Grid ColumnSpacing="16" RowSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Border Padding="16" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Fläkt" />
+                                <TextBlock Text="{Binding FanState}" FontSize="26" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Padding="16" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Hastighet (%)" />
+                                <TextBlock Text="{Binding Status.FanSpeed, TargetNullValue=—, FallbackValue=—}" FontSize="26" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="1" Padding="16" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Temperatur" />
+                                <TextBlock Text="{Binding Temperature}" FontSize="26" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="1" Grid.Column="1" Padding="16" CornerRadius="8" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="Tillstånd uppdaterat" />
+                                <TextBlock Text="{Binding LastReading}" FontSize="26" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel x:Name="ConnectionPanel" Visibility="Collapsed" Spacing="12" MaxWidth="620" HorizontalAlignment="Left">
+                    <TextBlock Text="Anslutning" Style="{StaticResource TitleTextBlockStyle}" />
+                    <TextBlock Text="{Binding ConnectionStatus}" />
+                    <TextBlock x:Name="AddressText" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Error}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </NavigationView>
+</Window>

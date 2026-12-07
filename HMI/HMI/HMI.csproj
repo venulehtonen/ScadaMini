@@ -19,4 +19,7 @@
     <PackageReference Include="Microsoft.Extensions.Http" Version="9.0.9" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\ScadaMini.Client\ScadaMini.Client.csproj" />
+  </ItemGroup>
 </Project>

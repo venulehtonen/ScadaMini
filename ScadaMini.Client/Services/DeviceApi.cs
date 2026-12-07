@@ -3,9 +3,9 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using HMI.models;
+using ScadaMini.Client.Models;
 
-namespace HMI.Services
+namespace ScadaMini.Client.Services
 {
     public interface IDeviceApi
     {

@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:HMI"
+        xmlns:client="clr-namespace:ScadaMini.Client.ViewModels;assembly=ScadaMini.Client"
         xmlns:viewmodels="clr-namespace:HMI.ViewModels"
         xmlns:views="clr-namespace:HMI.Views"
         d:DataContext="{d:DesignInstance Type=viewmodels:MainViewModel}"
@@ -30,7 +31,7 @@
 
         <ContentControl Grid.Row="0" Content="{Binding CurrentViewModel}">
             <ContentControl.Resources>
-                <DataTemplate DataType="{x:Type viewmodels:HomeViewModel}">
+                <DataTemplate DataType="{x:Type client:HomeViewModel}">
                     <views:HomeView />
                 </DataTemplate>
 

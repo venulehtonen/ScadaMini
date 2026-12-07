@@ -1,6 +1,6 @@
 # ScadaMini
 
-ScadaMini är ett Windowsprojekt för övervakning och styrning av en simulerad fläkt. FanApp håller fläktens tillstånd och erbjuder ett lokalt REST-API. HMI visar status och skickar start-, stopp- och hastighetskommandon. Båda apparna använder WPF i fas 1.
+ScadaMini är ett Windowsprojekt för övervakning och styrning av en simulerad fläkt. FanApp håller fläktens tillstånd och erbjuder ett lokalt REST-API. HMI i WPF visar status och skickar kommandon. HMI:t i WinUI 3 visar livevärden och anslutningsstatus.
 
 ## Kör lokalt
 
@@ -24,17 +24,16 @@ FanApp lyssnar som standard på `http://localhost:5001`. Om FanApps `settings.js
 
 ## Arkitektur i fas 1
 
-Arkitekturen nedan beskriver fas 1 på branchen `develop`.
-
 ```mermaid
 flowchart LR
-    HMI["HMI · WPF och MVVM"] --> API["DeviceApi · HTTP-klient"]
+    HMI["HMI · WPF"] --> API["ScadaMini.Client · MVVM och REST-klient"]
+    WINUI["ScadaMini.WinUI · WinUI 3"] --> API
     API -->|REST på localhost| REST["FanApp · RestServer"]
     REST --> FAN["IFanController · FanController"]
     WINDOW["FanApp · WPF-fönster"] --> FAN
 ```
 
-- **HMI** använder `HomeViewModel` för att läsa status regelbundet och hantera kommandon. `IDeviceApi` är gränssnittet till HTTP-klienten.
+- **ScadaMini.Client** delar `HomeViewModel`, `DeviceStatus` och REST-klienten mellan WPF och WinUI 3. `IDeviceApi` är gränssnittet till HTTP-klienten.
 - **FanApp** registrerar en delad `IFanController` i sin DI-container. REST-servern och WPF-fönstret får samma instans via sina konstruktorer. Tjänsten hanterar start, stopp och hastighetsgränser.
 - **Larmvyn** har en separat SignalR-klient som försöker ansluta till `http://localhost:5080/hmi`. FanApps REST-server på port 5001 tillhandahåller fläktstyrningen.
 
@@ -47,6 +46,12 @@ flowchart LR
 | POST | `/fan/speed` | `{"value":65}` | Tillstånd efter hastighetsändring |
 
 Tillståndet innehåller `LampOn`, `FanSpeed`, `CurrentTemp` och `LastUpdated`. Hastigheten anges i procent. Start från noll sätter hastigheten till 30 procent. Stopp bevarar den inställda hastigheten.
+
+## Starta WinUI 3
+
+Starta FanApp enligt instruktionerna ovan. Kör sedan `dotnet run --project ScadaMini.WinUI/ScadaMini.WinUI.csproj` på en x64-maskin. Projektet körs utan MSIX och inkluderar Windows App SDK-runtime i byggutdata.
+
+**Översikt** visar fläktläge, hastighet, temperatur, tillståndets tidsstämpel och anslutningsstatus. **Anslutning** visar aktiv adress och eventuella anslutningsfel. WinUI använder också miljövariabeln `FanApp__BaseUrl`. Vid ett avbrott fortsätter appen att försöka läsa status och visar den senast mottagna avläsningen tillsammans med frånkopplingsstatus.
 
 ## Tester
 
