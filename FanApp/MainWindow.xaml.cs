@@ -13,115 +13,81 @@ namespace FanApp
 {
     public partial class MainWindow : Window
     {
-        private readonly RestServer _rest;
+        private readonly IFanController _fan;
         private bool _isRunning;
         private Storyboard _rotatingFan = null!;
         private string _logFilePath = "";
         private double _pendingSpeed;
         private DispatcherTimer _speedTimer = null!;
-        private DispatcherTimer _syncTimer = null!;
         private ObservableCollection<string> _eventLog = null!;
         private bool _updatingFromState;
 
-        private const int DefaultStartSpeed = 30;      // 0–100
-        private static double ToRatio(double v) => Math.Max(0.05, v / 50.0);
+        private static double ToRatio(double speed) => Math.Max(0.05, speed / 50.0);
 
-        // 🔑 använd ENDAST interaktiv ratio; spara önskat värde här
-        private double _desiredRatio = ToRatio(DefaultStartSpeed);
-
-        public MainWindow(RestServer rest)
+        public MainWindow(IFanController fan)
         {
-            _rest = rest;
+            _fan = fan;
 
             InitializeComponent();
             InitializeFeatures();
 
-            if (Slider_Speed.Value <= 0) Slider_Speed.Value = DefaultStartSpeed;
-            _desiredRatio = ToRatio(Slider_Speed.Value);
-
-            ApplyStateToUi(_rest.State);
-
-            _rest.StateChanged += s => Dispatcher.Invoke(() => ApplyStateToUi(s));
-
-            _syncTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-            _syncTimer.Tick += (_, __) => ApplyStateToUi(_rest.State);
-            _syncTimer.Start();
-        }
-
-        private async void Btn_OnOff_Click(object sender, RoutedEventArgs e)
-        {
-            if (!_rest.State.LampOn && Slider_Speed.Value <= 0)
+            ApplyStateToUi();
+            _fan.StateChanged += OnFanStateChanged;
+            Closed += (_, _) =>
             {
-                Slider_Speed.Value = DefaultStartSpeed;
-                _desiredRatio = ToRatio(DefaultStartSpeed);
-                await _rest.SetSpeedAsync(DefaultStartSpeed);
-            }
-
-            await _rest.SetLampAsync(!_rest.State.LampOn);
+                _fan.StateChanged -= OnFanStateChanged;
+                _speedTimer.Stop();
+            };
         }
 
-        private async void Slider_Speed_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        private void Btn_OnOff_Click(object sender, RoutedEventArgs e) =>
+            _fan.ToggleRunning();
+
+        private void Slider_Speed_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
-            if (_updatingFromState) return;
+            if (_updatingFromState || _speedTimer is null) return;
 
-            var v = e.NewValue;
-            _desiredRatio = ToRatio(v);                // uppdatera önskad ratio
-
-            if (_isRunning)
-                _rotatingFan.SetSpeedRatio(this, _desiredRatio); // ändra live (ENDA kanalen)
-
-            _pendingSpeed = v;
+            _pendingSpeed = e.NewValue;
             _speedTimer.Stop();
             _speedTimer.Start();
-
-            await _rest.SetSpeedAsync((int)Math.Round(v));
+            _fan.SetSpeed((int)Math.Round(e.NewValue));
         }
 
-        private void ToggleRunningStateLocal(bool running)
+        private void OnFanStateChanged()
         {
-            _isRunning = running;
-            Btn_OnOff.Content = _isRunning ? "STOP" : "START";
-
-            if (_isRunning)
-            {
-                if (Slider_Speed.Value <= 0) Slider_Speed.Value = DefaultStartSpeed;
-                _desiredRatio = ToRatio(Slider_Speed.Value);
-
-                // gör den kontrollerbar och sätt hastigheten interaktivt
-                _rotatingFan.Begin(this, true);
-                _rotatingFan.SetSpeedRatio(this, _desiredRatio);
-            }
+            if (Dispatcher.CheckAccess())
+                ApplyStateToUi();
             else
-            {
-                _rotatingFan.Stop(this);
-            }
+                Dispatcher.InvokeAsync(ApplyStateToUi);
         }
 
-        private void ApplyStateToUi(DeviceState s)
+        private void ApplyStateToUi()
         {
+            var status = _fan.GetStatus();
             _updatingFromState = true;
-
-            if (_isRunning != s.LampOn)
-                ToggleRunningStateLocal(s.LampOn);
-
-            var desired = s.FanSpeed;
-            if (s.LampOn && desired <= 0) desired = DefaultStartSpeed;
-
-            if ((int)Math.Round(Slider_Speed.Value) != desired)
+            try
             {
-                Slider_Speed.Value = desired;              // triggar ValueChanged → uppdaterar _desiredRatio
-            }
-            else
-            {
-                _desiredRatio = ToRatio(desired);
+                Slider_Speed.Value = status.FanSpeed;
+                Btn_OnOff.Content = status.LampOn ? "STOP" : "START";
+
+                var shouldAnimate = status.LampOn && status.FanSpeed > 0;
+                if (shouldAnimate != _isRunning)
+                {
+                    if (shouldAnimate)
+                        _rotatingFan.Begin(this, true);
+                    else
+                        _rotatingFan.Stop(this);
+
+                    _isRunning = shouldAnimate;
+                }
+
                 if (_isRunning)
-                    _rotatingFan.SetSpeedRatio(this, _desiredRatio);
+                    _rotatingFan.SetSpeedRatio(this, ToRatio(status.FanSpeed));
             }
-
-            if (!s.LampOn && _isRunning)
-                ToggleRunningStateLocal(false);
-
-            _updatingFromState = false;
+            finally
+            {
+                _updatingFromState = false;
+            }
         }
 
         private void LogMessage(string message)

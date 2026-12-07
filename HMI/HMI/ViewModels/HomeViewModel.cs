@@ -13,6 +13,7 @@ namespace HMI.ViewModels
         private readonly DispatcherTimer _poll;
         private readonly DispatcherTimer _debounce;
         private bool _refreshBusy;
+        private bool _speedWriteBusy;
 
         public HomeViewModel(IDeviceApi api)
         {
@@ -20,9 +21,8 @@ namespace HMI.ViewModels
 
             ToggleLampCommand = new AsyncRelayCommand(async () =>
             {
-                if (Status == null) return;
-                await _api.SetLampAsync(!Status.LampOn);
-                // Ingen extra Refresh – pollen tar uppdateringen strax
+                if (!IsConnected || Status == null) return;
+                await WriteAsync(() => _api.SetLampAsync(!Status.LampOn));
             });
 
             _poll = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }; // 0.5–1.0s
@@ -32,9 +32,17 @@ namespace HMI.ViewModels
             _debounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
             _debounce.Tick += async (_, __) =>
             {
+                if (_speedWriteBusy) return;
                 _debounce.Stop();
-                await _api.SetSpeedAsync(FanSpeed);
-                // Ingen extra Refresh – pollen tar det
+                _speedWriteBusy = true;
+                try
+                {
+                    await WriteAsync(() => _api.SetSpeedAsync(FanSpeed));
+                }
+                finally
+                {
+                    _speedWriteBusy = false;
+                }
             };
         }
 
@@ -76,8 +84,8 @@ namespace HMI.ViewModels
             {
                 var s = await _api.GetStatusAsync();
                 Status = s;
-                // spegla ned fan speed från API:t, men bara om slidern inte just nu skickar
-                if (!_debounce.IsEnabled) FanSpeed = s.FanSpeed;
+                if (!_debounce.IsEnabled && !_speedWriteBusy)
+                    SetProperty(ref _fanSpeed, s.FanSpeed, nameof(FanSpeed));
 
                 IsConnected = true;
                 Error = null;
@@ -90,6 +98,19 @@ namespace HMI.ViewModels
             finally
             {
                 _refreshBusy = false;
+            }
+        }
+
+        private async Task WriteAsync(Func<Task> write)
+        {
+            try
+            {
+                await write();
+            }
+            catch (Exception ex)
+            {
+                IsConnected = false;
+                Error = ex.Message;
             }
         }
     }

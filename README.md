@@ -24,7 +24,7 @@ FanApp lyssnar som standard på `http://localhost:5001`. Om FanApps `settings.js
 
 ## Arkitektur i fas 1
 
-Arkitekturen nedan beskriver fas 1-arbetet i utvecklingskopian.
+Arkitekturen nedan beskriver fas 1 på branchen `develop`.
 
 ```mermaid
 flowchart LR

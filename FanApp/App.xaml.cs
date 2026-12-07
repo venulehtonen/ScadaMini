@@ -1,32 +1,32 @@
 ﻿using System.Windows;
 using FanApp.Services;
-using FanApp.Models;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FanApp
 {
     public partial class App : Application
     {
-        private RestServer? _rest;
+        private ServiceProvider? _services;
 
         protected override async void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
 
-            // Ladda ev. state/settings – du har redan StateStore i projektet
             var store = new StateStore();
-            var settings = store.LoadSettings();
-            var state = store.LoadState();
+            var services = new ServiceCollection();
+            services.AddSingleton(_ => store.LoadSettings());
+            services.AddSingleton<IFanController>(_ => new FanController(store.LoadState()));
+            services.AddSingleton<RestServer>();
+            services.AddSingleton<MainWindow>();
 
-            _rest = new RestServer(settings, state);
-            await _rest.StartAsync();
-
-            var win = new MainWindow(_rest);
-            win.Show();
+            _services = services.BuildServiceProvider();
+            await _services.GetRequiredService<RestServer>().StartAsync();
+            _services.GetRequiredService<MainWindow>().Show();
         }
 
         protected override void OnExit(ExitEventArgs e)
         {
-            _rest?.Dispose();
+            _services?.Dispose();
             base.OnExit(e);
         }
     }

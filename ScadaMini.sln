@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FanApp", "FanApp\FanApp.csp
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HMI", "HMI\HMI\HMI.csproj", "{E6ACF1E2-BF0F-A607-1E1A-6F5E07201253}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FanApp.Tests", "FanApp.Tests\FanApp.Tests.csproj", "{751402F8-7781-4667-A423-FDDABC251411}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{E6ACF1E2-BF0F-A607-1E1A-6F5E07201253}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E6ACF1E2-BF0F-A607-1E1A-6F5E07201253}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E6ACF1E2-BF0F-A607-1E1A-6F5E07201253}.Release|Any CPU.Build.0 = Release|Any CPU
+		{751402F8-7781-4667-A423-FDDABC251411}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{751402F8-7781-4667-A423-FDDABC251411}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{751402F8-7781-4667-A423-FDDABC251411}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{751402F8-7781-4667-A423-FDDABC251411}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -20,7 +20,12 @@ namespace HMI
         {
             var builder = Host.CreateApplicationBuilder();
 
-            builder.Services.AddHttpClient<IDeviceApi, DeviceApi>();   // +++
+            builder.Services.AddHttpClient<IDeviceApi, DeviceApi>(http =>
+            {
+                var address = builder.Configuration["FanApp:BaseUrl"] ?? "http://localhost:5001";
+                http.BaseAddress = new Uri(address);
+                http.Timeout = TimeSpan.FromSeconds(5);
+            });
 
 
             builder.Services.AddSingleton<AlertViewModel>();

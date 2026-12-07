@@ -15,43 +15,12 @@ namespace FanApp.Services
         private readonly HttpListener _listener = new HttpListener();
         private readonly CancellationTokenSource _cts = new CancellationTokenSource();
 
-        public DeviceSettings Settings { get; private set; }
-        public DeviceState State { get; private set; }
+        private readonly IFanController _fan;
 
-        // C# 7.3: ingen nullable-operator på eventet
-        public event Action<DeviceState> StateChanged;
-
-        private void Notify()
+        public RestServer(DeviceSettings settings, IFanController fan)
         {
-            var handler = StateChanged;
-            if (handler != null) handler(State);
-        }
-
-        public RestServer(DeviceSettings settings = null, DeviceState state = null)
-        {
-            Settings = settings ?? new DeviceSettings { Port = 5001 };
-            State = state ?? new DeviceState();
-
-            var prefix = "http://localhost:" + Settings.Port + "/";
-            _listener.Prefixes.Add(prefix);
-        }
-
-        public Task<DeviceState> SetLampAsync(bool on)
-        {
-            State.LampOn = on;
-            State.LastUpdated = DateTime.UtcNow;
-            Notify();
-            return Task.FromResult(State);
-        }
-
-        public Task<DeviceState> SetSpeedAsync(int value)
-        {
-            if (value < 0) value = 0;
-            if (value > 100) value = 100;
-            State.FanSpeed = value;
-            State.LastUpdated = DateTime.UtcNow;
-            Notify();
-            return Task.FromResult(State);
+            _fan = fan;
+            _listener.Prefixes.Add("http://localhost:" + settings.Port + "/");
         }
 
         public async Task StartAsync()
@@ -85,7 +54,7 @@ namespace FanApp.Services
 
                 if (req.HttpMethod == "GET" && req.Url != null && req.Url.AbsolutePath == "/status")
                 {
-                    await WriteJson(res, State);
+                    await WriteJson(res, _fan.GetStatus());
                     return;
                 }
 
@@ -96,7 +65,7 @@ namespace FanApp.Services
                         body = await reader.ReadToEndAsync();
 
                     var on = JObject.Parse(body)["on"].Value<bool>();
-                    var st = await SetLampAsync(on);
+                    var st = _fan.SetRunning(on);
                     await WriteJson(res, st);
                     return;
                 }
@@ -108,7 +77,7 @@ namespace FanApp.Services
                         body = await reader.ReadToEndAsync();
 
                     var v = JObject.Parse(body)["value"].Value<int>();
-                    var st = await SetSpeedAsync(v);
+                    var st = _fan.SetSpeed(v);
                     await WriteJson(res, st);
                     return;
                 }
